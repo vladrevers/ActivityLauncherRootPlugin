@@ -1,25 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <uses-permission android:name="moe.shizuku.privileged.api.PERMISSION_GRANTED" />
-    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:name=".ShizukuPluginApp"
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/Theme.ActivityLauncherShizukuPlugin">
+        android:allowBackup="false"
+        android:label="ActivityLauncherRootPlugin"
+        android:supportsRtl="true">
 
         <activity
             android:name=".LauncherActivity"
-            android:exported="true"
-            android:theme="@style/Theme.Transparent" />
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity-alias
             android:name=".LaunchActivity"
@@ -32,14 +25,15 @@
             </intent-filter>
         </activity-alias>
 
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:multiprocess="false"
-            android:enabled="true"
+        <activity-alias
+            android:name=".OssLaunchActivity"
             android:exported="true"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
+            android:permission="de.szalkowski.activitylauncher.oss.permission.LAUNCH_ACTIVITY"
+            android:targetActivity=".LauncherActivity">
+            <intent-filter>
+                <action android:name="activitylauncher.intent.action.LAUNCH_ACTIVITY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
     </application>
-
 </manifest>
