@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 final class RootLauncher {
 
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9_.$]+");
+    private static final Pattern AM_ERROR =
+            Pattern.compile("(?m)^\\s*(Error\\b|Exception\\b|[\\w.$]+Exception\\b)");
     private static final int MAX_COMMAND_LENGTH = 16 * 1024;
     private static final int MAX_OUTPUT = 4 * 1024;
     private static final long TIMEOUT_MS = 30_000;
@@ -60,6 +62,7 @@ final class RootLauncher {
                 else if (v instanceof Long) flag = "--el";
                 else if (v instanceof Boolean) flag = "--ez";
                 else if (v instanceof Float) flag = "--ef";
+                else if (v instanceof Double) flag = "--ed";
                 else continue;
                 sb.append(' ').append(flag).append(' ')
                   .append(quote(key)).append(' ').append(quote(String.valueOf(v)));
@@ -73,9 +76,14 @@ final class RootLauncher {
     }
 
     static void run(String command) throws IOException, InterruptedException {
-        Process p = new ProcessBuilder("su", "-c", command)
-                .redirectErrorStream(true)
-                .start();
+        Process p;
+        try {
+            p = new ProcessBuilder("su", "-c", command)
+                    .redirectErrorStream(true)
+                    .start();
+        } catch (IOException e) {
+            throw new IOException("Root (su) is not available");
+        }
         try {
             p.getOutputStream().close();
         } catch (IOException ignored) {
@@ -98,8 +106,8 @@ final class RootLauncher {
 
         String out = readCapped(p.getInputStream()).trim();
         p.destroy();
-        if (code != 0 || out.contains("Error")) {
-            throw new IOException(out.isEmpty() ? "su exit code " + code : out);
+        if (code != 0 || AM_ERROR.matcher(out).find()) {
+            throw new IOException(out.isEmpty() ? "su failed with exit code " + code : out);
         }
     }
 
