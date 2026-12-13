@@ -7,7 +7,7 @@ Plain Java, no dependencies and no Android permissions. The APK is only a few te
 ## Requirements
 - Android 5.0 (API 21) or higher.
 - Root access (Magisk, KernelSU or any other `su`).
-- Official Activity Launcher (Google Play, F-Droid or GitHub release). A self-built Activity Launcher will not see the plugin, see [Security](#security).
+- Activity Launcher (Google Play, F-Droid or GitHub release).
 
 ## Installation
 1. Download and install the latest APK.
