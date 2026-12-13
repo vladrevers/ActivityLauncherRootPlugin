@@ -1,8 +1,11 @@
 package net.activitylauncher.plugin.root;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 
 import java.net.URISyntaxException;
@@ -17,6 +20,7 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        final Context app = getApplicationContext();
 
         final String command;
         try {
@@ -30,26 +34,27 @@ public class LauncherActivity extends Activity {
             Intent target = Intent.parseUri(uri, Intent.URI_INTENT_SCHEME);
             command = RootLauncher.buildCommand(target);
         } catch (URISyntaxException | RuntimeException e) {
-            Toast.makeText(this, "Invalid request", Toast.LENGTH_SHORT).show();
+            toast(app, "Invalid request", Toast.LENGTH_SHORT);
             finish();
             return;
         }
 
-        new Thread(() -> {
-            String error = null;
-            try {
-                RootLauncher.run(command);
-            } catch (Exception e) {
-                error = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
-            }
-            final String err = error;
-            runOnUiThread(() -> {
-                if (err != null) {
-                    Toast.makeText(this, err.length() > 200 ? err.substring(0, 200) + "..." : err,
-                            Toast.LENGTH_LONG).show();
-                }
-                finish();
-            });
-        }, "root-launch").start();
+        new Thread(() -> launch(app, command), "root-launch").start();
+        finish();
+    }
+
+    private static void launch(Context app, String command) {
+        try {
+            RootLauncher.run(command);
+        } catch (Exception e) {
+            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            toast(app, message.length() > 200 ? message.substring(0, 200) + "..." : message,
+                    Toast.LENGTH_LONG);
+        }
+    }
+
+    private static void toast(Context app, String message, int duration) {
+        new Handler(Looper.getMainLooper()).post(
+                () -> Toast.makeText(app, message, duration).show());
     }
 }
