@@ -39,7 +39,7 @@ Root can start any activity regardless of its `exported` flag or required permis
 su -c "am start --user current -n <component> ..."
 ```
 
-The command is rebuilt from the parsed intent and supports the component, action, data, type, categories, flags and simple extras (`String`, `Int`, `Long`, `Boolean`, `Float`). The target must be an explicit component. The `su` call has a 30 second timeout, and errors reported by `am` are shown as a toast.
+The command is rebuilt from the parsed intent and supports the component, action, data, type, categories, flags and simple extras (`String`, `Int`, `Long`, `Boolean`, `Float`, `Double`). The target must be an explicit component. The `su` call has a 30 second timeout, and errors reported by `am` are shown as a toast.
 
 ## Security
 - The plugin declares two aliases for the same activity, one for each permission family used by Activity Launcher (Google Play and oss). Each alias requires that family's `LAUNCH_ACTIVITY` permission (`signature|knownSigner`), so only Activity Launcher can start the plugin. The plugin itself neither declares nor requests these permissions, and its signature does not matter to Activity Launcher.
